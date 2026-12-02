@@ -1,0 +1,20 @@
+# Lab 2: a host name for hello-web. Class and domain come from your handout (lab.env).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hello-web
+  labels:
+    app: hello-web
+spec:
+  ingressClassName: __INGRESS_CLASS__
+  rules:
+    - host: __STUDENT__.__INGRESS_DOMAIN__
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: hello-web
+                port:
+                  number: 80

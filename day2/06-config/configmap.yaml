@@ -1,0 +1,10 @@
+# Lab 5: the page text lives in a ConfigMap, not in the image.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hello-web-page
+  labels:
+    app: hello-web
+data:
+  index.html: |
+    <h1>Hello from a ConfigMap</h1>

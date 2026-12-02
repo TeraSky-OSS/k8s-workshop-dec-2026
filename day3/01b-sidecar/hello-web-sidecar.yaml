@@ -1,0 +1,83 @@
+# Lab 2: hello-web with a helper (sidecar) container.
+# The helper rewrites the page every 5 seconds; the web container serves it.
+# Both share the emptyDir "page".
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-web-sidecar
+  labels:
+    app: hello-web-sidecar
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hello-web-sidecar
+  template:
+    metadata:
+      labels:
+        app: hello-web-sidecar
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: nginx/nginx-unprivileged:1.30-alpine
+          ports:
+            - name: http
+              containerPort: 8080
+          volumeMounts:
+            - name: page
+              mountPath: /usr/share/nginx/html
+              readOnly: true
+          resources:
+            requests: {cpu: 25m, memory: 32Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+        - name: sidecar
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - |
+              while true; do
+                echo "<h1>Hello from the sidecar</h1><p>Updated: $(date)</p>" > /work/index.html
+                echo "page refreshed at $(date)"
+                sleep 5
+              done
+          volumeMounts:
+            - name: page
+              mountPath: /work
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 50m, memory: 32Mi}
+          livenessProbe:
+            exec:
+              command: ["test", "-f", "/work/index.html"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: page
+          emptyDir: {}

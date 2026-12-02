@@ -1,0 +1,20 @@
+# Values you can change. Show them with: helm show values <chart>
+replicaCount: 2
+
+image:
+  repository: registry.example.com/student01/hello-web   # set by you in my-values.yaml
+  tag: v1
+
+# The text on the page (stored in a ConfigMap).
+message: "Hello from the hello-web Helm chart"
+
+service:
+  port: 80
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 32Mi
+  limits:
+    cpu: 100m
+    memory: 64Mi

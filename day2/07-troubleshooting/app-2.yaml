@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-2
+  labels: {app: app-2}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: app-2}
+  template:
+    metadata:
+      labels: {app: app-2}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: worker
+          image: busybox:1.37
+          command: ["sh", "-c", "echo starting; sleep 2; echo 'cannot open /etc/app/settings.conf' >&2; exit 1"]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 50m, memory: 32Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}

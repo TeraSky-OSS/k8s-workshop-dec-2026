@@ -1,0 +1,15 @@
+# Lab 4: one stable name in front of the hello-web pods. It finds them by label.
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello-web
+  labels:
+    app: hello-web
+spec:
+  type: ClusterIP
+  selector:
+    app: hello-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
