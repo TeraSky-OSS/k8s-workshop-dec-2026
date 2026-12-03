@@ -1,0 +1,36 @@
+# Draft RBAC for the vm-kubectl service account so scripts/install-vcluster.sh
+# can install a vCluster (vcluster 0.38.0, Helm-based) on the host GKE cluster.
+#
+# The current install fails because vm-kubectl (in namespace default) cannot get
+# or create cluster-scoped RBAC objects. This draft covers that gap only.
+# vCluster may need other cluster-scoped kinds too; a cluster admin should review
+# the scope before applying. Apply with an admin kubeconfig:
+#   kubectl apply -f rbac/vm-kubectl-vcluster-rbac.yaml
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: vm-kubectl-vcluster-installer
+rules:
+  # Helm reads and writes the ClusterRoles/ClusterRoleBindings vCluster renders.
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["clusterroles", "clusterrolebindings"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # Needed to create roles that grant permissions the creator does not hold
+  # (RBAC escalation prevention). vCluster's roles need broad access.
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["clusterroles", "clusterrolebindings", "roles", "rolebindings"]
+    verbs: ["escalate", "bind"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: vm-kubectl-vcluster-installer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: vm-kubectl-vcluster-installer
+subjects:
+  - kind: ServiceAccount
+    name: vm-kubectl
+    namespace: default
