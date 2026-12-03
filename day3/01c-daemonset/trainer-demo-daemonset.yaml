@@ -1,0 +1,54 @@
+# Lab 3, TRAINER ONLY. Do not give this to students.
+# One tiny pod on EVERY schedulable node of the shared cluster.
+# Apply only in the trainer's own namespace, after "kubectl diff", and delete it when done.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-hello
+  labels:
+    app: node-hello
+spec:
+  selector:
+    matchLabels:
+      app: node-hello
+  template:
+    metadata:
+      labels:
+        app: node-hello
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: hello
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - 'touch /tmp/ok; while true; do echo "hello from node $NODE_NAME"; sleep 30; done'
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests: {cpu: 5m, memory: 8Mi}
+            limits: {cpu: 20m, memory: 16Mi}
+          livenessProbe:
+            exec:
+              command: ["test", "-f", "/tmp/ok"]
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: tmp
+          emptyDir: {}

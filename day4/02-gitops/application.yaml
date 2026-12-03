@@ -1,0 +1,18 @@
+# Lab 4, part 1: "this Git folder -> this namespace". Sync is MANUAL (Argo CD default).
+# Project and namespace rules come from your trainer's setup; the values below are from lab.env.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: hello-web
+  namespace: __STUDENT__
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io   # deleting the Application also deletes what it created
+spec:
+  project: __STUDENT__
+  source:
+    repoURL: __GITOPS_REPO_URL__
+    targetRevision: main
+    path: hello-web
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: __STUDENT__

@@ -1,0 +1,22 @@
+# Lab 4, part 2: same Application, with automatic sync + self-heal.
+# By default Argo CD does NOT sync by itself, and prune/selfHeal are off.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: hello-web
+  namespace: __STUDENT__
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io   # deleting the Application also deletes what it created
+spec:
+  project: __STUDENT__
+  source:
+    repoURL: __GITOPS_REPO_URL__
+    targetRevision: main
+    path: hello-web
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: __STUDENT__
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

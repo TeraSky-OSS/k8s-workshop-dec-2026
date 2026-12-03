@@ -1,0 +1,7 @@
+# local lab settings and credentials never go to Git
+lab.env
+kubeconfig
+*.kubeconfig
+*.key
+*.pem
+.env

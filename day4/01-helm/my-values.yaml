@@ -1,0 +1,6 @@
+# Lab 2: your choices. Used with:  helm upgrade ... -f my-values.yaml
+replicaCount: 3
+message: "Hello from MY values file"
+image:
+  repository: __REGISTRY__/__REGISTRY_PROJECT__/hello-web
+  tag: v1
