@@ -1,0 +1,79 @@
+# Demo "replace, don't fix" · step 3 of 3 · image tag = GREEN
+# Apply:  kubectl apply -f v3.yaml   (same Deployment and Service name as v1.yaml: this REPLACES the running version)
+# No namespace in this file: it goes to the namespace of your current context (see README.md).
+# Do NOT use the bad-* or slow-* tags (they fail or delay on purpose).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-web
+  labels:
+    app: hello-web
+spec:
+  replicas: 4
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: hello-web
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: hello-web
+        color: green
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: argoproj/rollouts-demo:green
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello-web
+  labels:
+    app: hello-web
+spec:
+  type: LoadBalancer
+  selector:
+    app: hello-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
