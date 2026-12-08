@@ -11,6 +11,7 @@ The image tag is the colour. The page in the browser changes colour when the tag
 | `v1.yaml` | `argoproj/rollouts-demo:blue` | blue |
 | `v2.yaml` | `argoproj/rollouts-demo:yellow` | yellow |
 | `v3.yaml` | `argoproj/rollouts-demo:green` | green |
+| `v4.yaml` | `argoproj/rollouts-demo:white` | **no page: this tag does not exist** (optional section after step 7) |
 
 Each file has the same Deployment (`hello-web`, 1 replica) and the same Service (`hello-web`, type `LoadBalancer`). You do not edit any file. Do not use `bad-*` or `slow-*` tags.
 
@@ -150,6 +151,34 @@ kubectl rollout status deploy/hello-web
 ```
 
 Expected: the page is **blue**.
+
+---
+
+## Optional: a tag that does not exist (white)
+
+`v4.yaml` uses `argoproj/rollouts-demo:white`. That tag does not exist on Docker Hub, so the new pod cannot start.
+
+```bash
+kubectl apply -f v4.yaml
+kubectl get pods -l app=hello-web -L color
+```
+
+Expected: the new pod shows `ErrImagePull` and then `ImagePullBackOff`, and the **old pod keeps running**. The browser still shows the colour you had before. This is because `maxUnavailable: 0`: Kubernetes never removes the working pod until the new one is ready.
+
+```bash
+kubectl describe pod -l app=hello-web,color=white | grep -A3 "Failed\|Back-off" | head -10
+```
+
+Expected: an event like `Failed to pull image "argoproj/rollouts-demo:white": ... not found`.
+
+Go back to a working version:
+
+```bash
+kubectl apply -f v1.yaml
+kubectl rollout status deploy/hello-web
+```
+
+Expected: the broken pod is removed and the page is **blue**.
 
 ---
 
