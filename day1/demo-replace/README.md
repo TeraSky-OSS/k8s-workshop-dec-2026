@@ -12,7 +12,7 @@ The image tag is the colour. The page in the browser changes colour when the tag
 | `v2.yaml` | `argoproj/rollouts-demo:yellow` | yellow |
 | `v3.yaml` | `argoproj/rollouts-demo:green` | green |
 
-Each file has the same Deployment (`hello-web`, 4 replicas) and the same Service (`hello-web`, type `LoadBalancer`). You do not edit any file. Do not use `bad-*` or `slow-*` tags.
+Each file has the same Deployment (`hello-web`, 1 replica) and the same Service (`hello-web`, type `LoadBalancer`). You do not edit any file. Do not use `bad-*` or `slow-*` tags.
 
 ---
 
@@ -70,7 +70,7 @@ kubectl rollout status deploy/hello-web
 kubectl get deploy,pods -l app=hello-web
 ```
 
-Expected: `deployment "hello-web" successfully rolled out`. Four pods `Running`.
+Expected: `deployment "hello-web" successfully rolled out`. One pod `Running`.
 
 Wait for the external IP (1–3 minutes on GKE):
 
