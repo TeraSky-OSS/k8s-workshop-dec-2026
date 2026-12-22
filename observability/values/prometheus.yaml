@@ -1,0 +1,22 @@
+# Values for the prometheus-community/prometheus chart.
+# Check the keys against your chart version:  helm show values prometheus-community/prometheus
+server:
+  retention: "14d"
+  persistentVolume:
+    enabled: true
+    size: 5Gi
+    # storageClassName: "<set if the vcluster has no default storage class>"
+
+alertmanager:
+  enabled: false
+
+pushgateway:
+  enabled: false
+
+kube-state-metrics:
+  enabled: true
+
+# Node exporter needs hostNetwork/hostPID. Expected to be blocked inside a vcluster.
+# Flip to true to test that.
+prometheus-node-exporter:
+  enabled: false

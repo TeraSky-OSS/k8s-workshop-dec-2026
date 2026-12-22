@@ -1,0 +1,25 @@
+# Values for the grafana/grafana chart.
+# Check the keys against your chart version:  helm show values grafana/grafana
+admin:
+  existingSecret: grafana-admin     # created by install.sh
+  userKey: admin-user
+  passwordKey: admin-password
+
+persistence:
+  enabled: true
+  size: 1Gi
+  # storageClassName: "<set if the vcluster has no default storage class>"
+
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        url: http://prometheus-server.monitoring.svc.cluster.local
+        access: proxy
+        isDefault: true
+      - name: Loki
+        type: loki
+        url: http://loki.monitoring.svc.cluster.local:3100
+        access: proxy
