@@ -10,7 +10,8 @@ server:
 alertmanager:
   enabled: false
 
-pushgateway:
+# The chart's subchart key is prometheus-pushgateway (a plain "pushgateway" key was ignored).
+prometheus-pushgateway:
   enabled: false
 
 kube-state-metrics:
