@@ -97,7 +97,7 @@ kubectl logs deploy/metrics-app --tail=20
 The buttons are `debug`, `info`, `warning`, `error`, `fatal`, `exception`, and `burst`.
 A `fatal` line doesn't stop the app.
 
-To reach the app from your browser, use the port-forward script described in `observability/README.md` (section 5). It binds port 8080 to all interfaces.
+To reach the app from your browser, use the port-forward script described in `observability/README.md` (section 4). It binds port 8080 to all interfaces.
 
 ## 5. Load the dashboard settings
 
