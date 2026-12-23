@@ -152,3 +152,36 @@ If panels show "data source not found", the Grafana values weren't applied (step
 kubectl delete -f deployment.yaml
 kubectl -n monitoring delete configmap metrics-app-final-dashboard metrics-app-placeholders-dashboard --ignore-not-found
 ```
+
+## Rollback: take everything down
+
+Use this to return the lab to the state before the metrics lab. Removing the app's Deployment and Service is the rollback. There is no earlier revision to return to (`kubectl rollout history deploy/metrics-app` shows only revision 1).
+
+**On the VM:**
+
+```bash
+bash ~/yaron_testing/observability/port-forward.sh stop
+kubectl -n default delete deploy/metrics-app svc/metrics-app --ignore-not-found
+bash ~/yaron_testing/observability/uninstall.sh   # removes the monitoring stack AND its data
+```
+
+Check that nothing is left:
+
+```bash
+kubectl get ns monitoring                        # expect: NotFound
+kubectl -n default get all -l app=metrics-app    # expect: No resources found
+```
+
+**On your laptop:** detach the firewall tag from the VM. Keep the rule `workshop-monitoring-<vm-name>`: it applies to no VM once the tag is gone, and it's ready for the next time.
+
+```bash
+gcloud compute instances remove-tags <vm-name> --zone <zone> --project <project> --tags workshop-monitoring
+```
+
+Check that the ports are closed. Each should time out:
+
+```bash
+nc -vz -G 5 <vm-ip> 3000
+nc -vz -G 5 <vm-ip> 9090
+nc -vz -G 5 <vm-ip> 8080
+```
