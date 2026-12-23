@@ -1,0 +1,28 @@
+# Values for the grafana/grafana chart.
+# Check the keys against your chart version:  helm show values grafana/grafana
+admin:
+  existingSecret: grafana-admin     # created by install.sh
+  userKey: admin-user
+  passwordKey: admin-password
+
+persistence:
+  enabled: true
+  size: 1Gi
+  # storageClassName: "<set if the vcluster has no default storage class>"
+
+# The data sources (Prometheus and Loki) are not in this file. They are ConfigMaps in
+# grafana/datasources/, and the sidecar below loads them. Apply them with:
+#   kubectl apply -f grafana/datasources/
+# Loads every ConfigMap labelled grafana_datasource=1 in the monitoring namespace.
+sidecar:
+  datasources:
+    enabled: true
+    label: grafana_datasource
+    labelValue: "1"
+    searchNamespace: monitoring
+  # Loads every ConfigMap labelled grafana_dashboard=1 in the monitoring namespace.
+  dashboards:
+    enabled: true
+    label: grafana_dashboard
+    labelValue: "1"
+    searchNamespace: monitoring

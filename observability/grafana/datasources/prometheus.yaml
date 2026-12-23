@@ -1,0 +1,20 @@
+# Grafana data source: Prometheus. The Grafana sidecar loads any ConfigMap labelled
+# grafana_datasource=1 in the monitoring namespace. Apply from the observability folder:
+#   kubectl apply -f grafana/datasources/
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasource-prometheus
+  namespace: monitoring
+  labels:
+    grafana_datasource: "1"
+data:
+  prometheus.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        url: http://prometheus-server.monitoring.svc.cluster.local
+        access: proxy
+        isDefault: true

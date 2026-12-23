@@ -2,11 +2,11 @@
 # Run on your laptop (needs gcloud logged in).
 # Opens Grafana (3000), Prometheus (9090) and metrics-app (8080) on ONE VM only:
 # it tags the VM and creates a firewall rule that matches only that tag.
-# Usage: bash expose-firewall.sh <project> <zone> <vm-name> [source-range]
+# Usage: bash ops/scripts/expose-firewall.sh <project> <zone> <vm-name> [source-range]
 #   source-range defaults to 0.0.0.0/0 (anyone). Use <your-ip>/32 to limit access.
 set -euo pipefail
 
-PROJECT=${1:?usage: expose-firewall.sh <project> <zone> <vm-name> [source-range]}
+PROJECT=${1:?usage: ops/scripts/expose-firewall.sh <project> <zone> <vm-name> [source-range]}
 ZONE=${2:?zone}
 VM=${3:?vm name}
 SRC=${4:-0.0.0.0/0}
@@ -27,4 +27,4 @@ fi
 
 echo
 echo "Done. Ports 3000, 9090, 8080 are open from $SRC to $VM only."
-echo "Next, on the VM: bash port-forward.sh start"
+echo "Next, on the VM: bash ops/scripts/port-forward.sh start"

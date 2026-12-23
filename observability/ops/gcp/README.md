@@ -42,10 +42,10 @@ The VM itself must also listen on the port. On the lab VM, that's a `kubectl por
 
 ## Option A: use the script (recommended)
 
-`observability/expose-firewall.sh` does steps 1 and 2 below:
+`ops/scripts/expose-firewall.sh` does steps 1 and 2 below:
 
 ```bash
-bash observability/expose-firewall.sh <project> <zone> <vm-name> [source-range]
+bash ops/scripts/expose-firewall.sh <project> <zone> <vm-name> [source-range]
 ```
 
 The default source range is `0.0.0.0/0`, which means anyone. Pass `<your-ip>/32` to limit access.
@@ -83,11 +83,11 @@ gcloud compute firewall-rules describe workshop-monitoring-<vm-name> --project <
 
 ### 3. Start the port-forwards on the VM
 
-Copy `observability/port-forward.sh` to the VM, or use the copy already there, then run:
+Copy `ops/scripts/port-forward.sh` to the VM, or use the copy already there, then run:
 
 ```bash
-bash port-forward.sh start
-bash port-forward.sh status
+bash ops/scripts/port-forward.sh start
+bash ops/scripts/port-forward.sh status
 ```
 
 `start` binds the three forwards to all interfaces and writes logs to `~/.port-forwards/`.
@@ -135,7 +135,7 @@ gcloud compute firewall-rules update workshop-monitoring-<vm-name> --project <pr
 
 When the session is over, close the ports completely:
 
-1. Stop the port-forwards on the VM: `bash port-forward.sh stop`.
+1. Stop the port-forwards on the VM: `bash ops/scripts/port-forward.sh stop`.
 2. Remove the tag from the VM (see above).
 3. Delete the rule:
    ```bash
@@ -149,7 +149,7 @@ Check that the ports are closed. From your laptop, `nc -vz -w 10 <vm-ip> 3000` s
 - **Prometheus has no login.** Anyone who can reach port 9090 can read its data. Limit the source range to your IP, or leave 9090 closed.
 - **Grafana has a login.** Give each student their own admin password. A shared password lets anyone with it open every Grafana that uses it.
 - **The rule persists.** A rule stays in the project even when the VM is off. Remove the tag or the rule when you're finished.
-- **The port-forwards don't survive a VM restart.** Run `port-forward.sh start` again after a restart.
+- **The port-forwards don't survive a VM restart.** Run `ops/scripts/port-forward.sh start` again after a restart.
 - **The same tag can match other VMs.** Only attach `workshop-monitoring` to VMs you intend to expose.
 - **Other rules may also open these ports.** Check the project's rules for ones that match your VM's tags, or that have no target tags, before you assume a port is closed. For example, a rule with no target tags applies to every VM on the network.
 

@@ -51,12 +51,12 @@ if [[ -n "$GENERATED" ]]; then
   echo "  kubectl -n $NS get secret grafana-admin -o jsonpath='{.data.admin-password}' | base64 -d; echo"
 fi
 
-# kubectl top needs the Metrics API, which the host admin enables (see vcluster-metrics/README.md).
+# kubectl top needs the Metrics API, which the host admin enables (see ops/metrics_server/README.md).
 # The install doesn't depend on it, so this only prints a hint.
 echo
 if kubectl top nodes >/dev/null 2>&1; then
   echo "Metrics API: available (kubectl top works)"
 else
   echo "Metrics API: not available yet. kubectl top won't work until the host admin enables"
-  echo "  the metrics-server integration (see observability/vcluster-metrics/README.md)."
+  echo "  the metrics-server integration (see ops/metrics_server/README.md)."
 fi

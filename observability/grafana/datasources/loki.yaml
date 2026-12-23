@@ -1,0 +1,19 @@
+# Grafana data source: Loki. The Grafana sidecar loads any ConfigMap labelled
+# grafana_datasource=1 in the monitoring namespace. Apply from the observability folder:
+#   kubectl apply -f grafana/datasources/
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasource-loki
+  namespace: monitoring
+  labels:
+    grafana_datasource: "1"
+data:
+  loki.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Loki
+        uid: loki
+        type: loki
+        url: http://loki.monitoring.svc.cluster.local:3100
+        access: proxy

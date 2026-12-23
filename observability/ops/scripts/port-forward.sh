@@ -2,7 +2,7 @@
 # Run on the VM. Makes Grafana (3000), Prometheus (9090) and metrics-app (8080) reachable
 # from outside, by running kubectl port-forward bound to all interfaces in the background.
 # If a forward drops (the vcluster API can drop for a moment), it restarts by itself.
-# Usage: bash port-forward.sh start|stop|status
+# Usage: bash ops/scripts/port-forward.sh start|stop|status
 # The forwards stop when the VM shuts down. Run "start" again after a restart.
 set -euo pipefail
 
@@ -81,7 +81,7 @@ case "$ACTION" in
     ss -tlnp | grep -E ':(3000|9090|8080)\b' || true
     ;;
   *)
-    echo "usage: bash port-forward.sh start|stop|status" >&2
+    echo "usage: bash ops/scripts/port-forward.sh start|stop|status" >&2
     exit 1
     ;;
 esac
