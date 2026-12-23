@@ -7,9 +7,9 @@ Retention is 14 days. Nothing here is applied until you run the install.
 
 | File | What it does |
 |---|---|
-| `install.sh` | Adds the Helm repos, creates the Grafana admin Secret, installs all four charts |
+| `install.sh` | Adds the Helm repos, creates the Grafana admin Secret (generates a password if you don't set one), installs all four charts |
 | `uninstall.sh` | Removes the four releases and the `monitoring` namespace, including the data |
-| `values/prometheus.yaml` | Prometheus, 14-day retention, no Alertmanager, no pushgateway, no node exporter |
+| `values/prometheus.yaml` | Prometheus, 14-day retention, no Alertmanager, no pushgateway, no node exporter, no kube-state-metrics |
 | `values/loki.yaml` | Loki single binary, filesystem storage, 14-day retention |
 | `values/grafana.yaml` | Grafana with fixed data source UIDs (`prometheus`, `loki`) and the dashboard sidecar |
 | `values/fluent-bit.yaml` | Fluent Bit DaemonSet that reads container logs and sends them to Loki |
@@ -21,7 +21,7 @@ Retention is 14 days. Nothing here is applied until you run the install.
 - `kubectl` points at your vcluster: `kubectl config current-context`.
 - Helm 3 or later is installed: `helm version`.
 - The vcluster can reach the chart repositories.
-- Pick a Grafana admin password. Don't put it in any file in the repo.
+- Decide on a Grafana admin password, or let `install.sh` generate one (it prints it once). Don't put it in any file in the repo.
 
 ## 1. Load the dashboard settings (fixed UIDs and sidecar)
 
@@ -33,6 +33,8 @@ helm upgrade prometheus prometheus-community/prometheus -n monitoring -f values/
 ```
 
 If you created a Prometheus or Loki data source by hand in the Grafana UI, delete it first (**Connections → Data sources → Delete**). Otherwise the provisioned one can conflict with it.
+
+The Grafana admin password is set when Grafana first starts. Changing the Secret later doesn't change the login; change it in the Grafana UI instead.
 
 Check that the UIDs are right: **Connections → Data sources**, open each one, and look at the UID in the browser URL. Prometheus must show `prometheus`, and Loki must show `loki`.
 
@@ -49,7 +51,7 @@ In Grafana, open **Explore**, choose **Prometheus**, and run `up`. Each target s
 These were observed on the lab vcluster, so they're worth knowing before you troubleshoot.
 
 - **Container CPU and memory metrics are missing.** The `kubernetes-nodes` and `kubernetes-nodes-cadvisor` targets stay down. The vcluster's service account isn't allowed to use `nodes/proxy`, so Prometheus inside the vcluster can't read the kubelet. This is expected.
-- **kube-state-metrics may restart at first.** It couldn't reach the vcluster API at the in-cluster address we saw. It isn't needed for the dashboards.
+- **kube-state-metrics is turned off.** In the vcluster it crash-looped, because it couldn't reach the vcluster API at the in-cluster address (`10.0.20.176:443`). No dashboard uses its metrics, so it is disabled in `values/prometheus.yaml`.
 - **A Fluent Bit pod may stay Pending.** The DaemonSet pins one pod to each node. If that node already has 110 pods, the pod can't start. Those pods belong to other tenants on the host cluster, so only the cluster admin can free room. In our test, a restart of the DaemonSet scheduled all three pods.
 - **Pushgateway was running.** The key in the values file was wrong (`pushgateway`). The chart's key is `prometheus-pushgateway`, which is fixed in `values/prometheus.yaml`.
 - **Log label names need checking.** Fluent Bit adds labels such as `namespace_name`, `pod_name` and `container_name`. Check them in Loki before using them in lab text.
@@ -84,8 +86,8 @@ Then open `http://<vm-ip>:3000`, `http://<vm-ip>:9090` and `http://<vm-ip>:8080`
 
 **Security notes.**
 - Prometheus has no login. Limit its access to your own IP, or skip opening 9090.
-- Grafana has a login, but every student who uses the same admin password can open every Grafana that uses it. Give each student their own password.
-- The forwards stop when the VM shuts down. They don't restart on their own.
+- Grafana has a login. Don't share the admin password with anyone who doesn't need it.
+- If a forward drops, the script restarts it within a few seconds. The forwards stop when the VM shuts down, so run `start` again after a restart.
 
 ## 5. Clean up after the session
 

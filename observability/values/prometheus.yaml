@@ -14,8 +14,10 @@ alertmanager:
 prometheus-pushgateway:
   enabled: false
 
+# Off: in the vcluster, kube-state-metrics crash-loops because it can't reach the vcluster API
+# service address. No dashboard in this workshop uses its metrics. Flip to true to test it again.
 kube-state-metrics:
-  enabled: true
+  enabled: false
 
 # Node exporter needs hostNetwork/hostPID. Expected to be blocked inside a vcluster.
 # Flip to true to test that.
