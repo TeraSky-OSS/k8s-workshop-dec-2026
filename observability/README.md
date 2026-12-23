@@ -15,6 +15,7 @@ Retention is 14 days. Nothing here is applied until you run the install.
 | `values/fluent-bit.yaml` | Fluent Bit DaemonSet that reads container logs and sends them to Loki |
 | `expose-firewall.sh` | Run on your laptop (gcloud). Opens ports 3000, 9090, 8080 for one VM only |
 | `port-forward.sh` | Run on the VM. Starts, stops, or shows the port-forwards to Grafana, Prometheus and the app |
+| `vcluster-metrics/` | Host admin only. Turns on the vcluster metrics-server integration, so `kubectl top` works. Not part of `install.sh` |
 
 ## Before you start
 
@@ -22,6 +23,7 @@ Retention is 14 days. Nothing here is applied until you run the install.
 - Helm 3 or later is installed: `helm version`.
 - The vcluster can reach the chart repositories.
 - Decide on a Grafana admin password, or let `install.sh` generate one (it prints it once). Don't put it in any file in the repo.
+- For `kubectl top`, the host admin must first enable the metrics-server integration. See [vcluster-metrics/README.md](vcluster-metrics/README.md). `install.sh` prints whether the Metrics API is available, and the install works either way.
 
 ## 1. Load the dashboard settings (fixed UIDs and sidecar)
 

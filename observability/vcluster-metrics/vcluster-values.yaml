@@ -1,0 +1,8 @@
+# Host-side setting for a vcluster. Merge this into the vcluster's own values file on the
+# HOST cluster (not into the student's vcluster). It makes the host's metrics-server answer
+# "kubectl top" inside the vcluster. See README.md in this folder.
+integrations:
+  metricsServer:
+    enabled: true
+    nodes: true
+    pods: true
